@@ -28,7 +28,7 @@ button{font:inherit;cursor:pointer}
 .btn:focus-visible,input:focus-visible,textarea:focus-visible,.tab:focus-visible{outline:3px solid #9FD3C4;outline-offset:2px}
 
 /* sign in */
-#signin{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+#signin{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(23,59,58,.06)}
 .login{width:100%;max-width:380px;padding:32px}
 .login img{width:52px;height:52px;display:block;margin-bottom:14px}
@@ -38,6 +38,7 @@ label{display:block;font-weight:600;font-size:13.5px;margin:0 0 6px}
 input,textarea{width:100%;font:inherit;color:var(--ink);border:1px solid #D5E1DC;border-radius:10px;padding:11px 12px;background:#fff}
 .field{margin-bottom:16px}
 .login .btn{width:100%;margin-top:4px}
+.link{background:none;border:none;padding:0;margin-top:14px;color:var(--teal);font-weight:600;font-size:14px;text-decoration:underline}
 .msg{margin-top:14px;font-size:14px;border-radius:10px;padding:10px 12px}
 .msg.err{background:#FBEDEA;color:#8E2F20}
 .msg.info{background:var(--mint);color:var(--ink)}
@@ -111,7 +112,23 @@ dialog .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
       <input id="password" type="password" autocomplete="current-password" required>
     </div>
     <button class="btn dark" id="loginBtn" type="submit">Sign in</button>
+    <button class="link" id="forgotBtn" type="button">Forgot password?</button>
     <div id="loginMsg" class="msg hidden" role="alert"></div>
+  </form>
+  <form id="resetForm" class="card login hidden" novalidate>
+    <img src="../img/thinknest-bird.png" alt="">
+    <h1>Choose a new password</h1>
+    <p class="muted">At least 8 characters.</p>
+    <div class="field">
+      <label for="newPw">New password</label>
+      <input id="newPw" type="password" autocomplete="new-password" minlength="8" required>
+    </div>
+    <div class="field">
+      <label for="newPw2">Type it again</label>
+      <input id="newPw2" type="password" autocomplete="new-password" minlength="8" required>
+    </div>
+    <button class="btn dark" id="resetBtn" type="submit">Save password</button>
+    <div id="resetMsg" class="msg hidden" role="alert"></div>
   </form>
 </section>
 
@@ -213,14 +230,27 @@ function when(t){
 function full(t){ return t ? new Date(t).toLocaleString(undefined, { dateStyle:'medium', timeStyle:'short' }) : ''; }
 
 /* ---------- auth ---------- */
+var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+var recovering = hash.get('type') === 'recovery';
 async function start(){
+  if (hash.get('error')) {
+    history.replaceState(null, '', location.pathname);
+    showSignin(hash.get('error_code') === 'otp_expired' ? 'That reset link has expired or was already used. Ask for a new one.' : 'That link did not work. Ask for a new one.');
+    return;
+  }
   var res = await sb.auth.getSession();
+  if (recovering && res.data && res.data.session) { showReset(); return; }
   if (res.data && res.data.session) { await enter(res.data.session); }
   else { showSignin(); }
 }
+function showReset(){
+  history.replaceState(null, '', location.pathname);
+  show('app', false); show('signin', true); show('loginForm', false); show('resetForm', true);
+  $('newPw').focus();
+}
 function showSignin(text){
   stopTimer();
-  show('app', false); show('signin', true);
+  show('app', false); show('signin', true); show('resetForm', false); show('loginForm', true);
   msg('loginMsg', text || '', 'err');
   $('password').value = '';
   $('email').focus();
@@ -248,7 +278,33 @@ $('loginForm').addEventListener('submit', async function(e){
   await enter(r.data.session);
 });
 $('signoutBtn').addEventListener('click', async function(){ await sb.auth.signOut(); showSignin(); });
-sb.auth.onAuthStateChange(function(ev){ if (ev === 'SIGNED_OUT') showSignin(); });
+sb.auth.onAuthStateChange(function(ev){
+  if (ev === 'SIGNED_OUT') showSignin();
+  if (ev === 'PASSWORD_RECOVERY') { recovering = true; showReset(); }
+});
+$('forgotBtn').addEventListener('click', async function(){
+  var email = $('email').value.trim();
+  if (!email) { msg('loginMsg', 'Type your email above first, then press Forgot password.'); $('email').focus(); return; }
+  $('forgotBtn').disabled = true;
+  var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  $('forgotBtn').disabled = false;
+  if (r.error && /rate|seconds/i.test(r.error.message || '')) { msg('loginMsg', 'Please wait a minute before asking again.'); return; }
+  msg('loginMsg', 'If that email has an account, a reset link is on its way. Open it on this device.', 'info');
+});
+$('resetForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  var a = $('newPw').value, b = $('newPw2').value;
+  if (a.length < 8) { msg('resetMsg', 'Use at least 8 characters.'); return; }
+  if (a !== b) { msg('resetMsg', 'The two passwords are different.'); return; }
+  $('resetBtn').disabled = true;
+  var r = await sb.auth.updateUser({ password: a });
+  $('resetBtn').disabled = false;
+  $('newPw').value = ''; $('newPw2').value = '';
+  if (r.error) { msg('resetMsg', r.error.message || 'Could not save the password. Ask for a new link.'); return; }
+  recovering = false;
+  var s2 = await sb.auth.getSession();
+  if (s2.data && s2.data.session) await enter(s2.data.session); else showSignin();
+});
 
 /* ---------- data ---------- */
 async function load(){
