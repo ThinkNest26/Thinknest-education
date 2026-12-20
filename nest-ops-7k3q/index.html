@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>ThinkNest · Admin</title>
+<link rel="icon" type="image/png" href="../img/thinknest-favicon.png">
+<style>
+:root{--ink:#173B3A;--teal:#1E7D6B;--coral:#E07B53;--muted:#5F7470;--line:#E3ECE8;--mint:#EEF5F1;--bg:#F6FAF8;
+  --up:#1E7D6B;--deg:#C98A12;--down:#C2412D;--unk:#8A9A96;--crit:#C2412D;--high:#E07B53;--med:#C98A12;--low:#5F7470}
+*{box-sizing:border-box}
+body{margin:0;font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.5}
+h1,h2,h3{margin:0;letter-spacing:-.02em}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:10px 16px;font-weight:600;border:1px solid transparent}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.dark:hover{background:#0F2B2A}
+.btn.light{background:#fff;color:var(--ink);border-color:#D5E1DC}
+.btn.light:hover{border-color:var(--teal)}
+.btn.ok{background:var(--teal);color:#fff}
+.btn.no{background:#fff;color:var(--down);border-color:#EBC9C1}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,.tab:focus-visible{outline:3px solid #9FD3C4;outline-offset:2px}
+
+/* sign in */
+#signin{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(23,59,58,.06)}
+.login{width:100%;max-width:380px;padding:32px}
+.login img{width:52px;height:52px;display:block;margin-bottom:14px}
+.login h1{font-size:22px}
+.login p{margin:6px 0 22px}
+label{display:block;font-weight:600;font-size:13.5px;margin:0 0 6px}
+input,textarea{width:100%;font:inherit;color:var(--ink);border:1px solid #D5E1DC;border-radius:10px;padding:11px 12px;background:#fff}
+.field{margin-bottom:16px}
+.login .btn{width:100%;margin-top:4px}
+.msg{margin-top:14px;font-size:14px;border-radius:10px;padding:10px 12px}
+.msg.err{background:#FBEDEA;color:#8E2F20}
+.msg.info{background:var(--mint);color:var(--ink)}
+
+/* dashboard */
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{display:flex;align-items:center;gap:14px;height:64px}
+.bar img{width:36px;height:36px}
+.bar h1{font-size:17px}
+.bar .who{margin-left:auto;font-size:13.5px;text-align:right}
+main.wrap{padding-top:24px;padding-bottom:60px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.stat{padding:16px 18px}
+.stat b{display:block;font-size:26px;letter-spacing:-.02em}
+.stat span{font-size:13px;color:var(--muted)}
+.sechead{display:flex;align-items:baseline;gap:12px;margin:0 0 12px}
+.sechead h2{font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:32px}
+.plat{padding:14px 16px}
+.plat .top{display:flex;align-items:center;gap:10px}
+.plat h3{font-size:15.5px}
+.plat a{font-size:13px;color:var(--teal);text-decoration:none;word-break:break-all}
+.plat a:hover{text-decoration:underline}
+.plat .meta{font-size:13px;color:var(--muted);margin-top:6px}
+.plat .sum{font-size:13.5px;margin-top:6px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.st{margin-left:auto;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.s-up{color:var(--up)}.d-up{background:var(--up)}
+.s-degraded{color:var(--deg)}.d-degraded{background:var(--deg)}
+.s-down{color:var(--down)}.d-down{background:var(--down)}
+.s-unknown{color:var(--unk)}.d-unknown{background:var(--unk)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{background:#fff;border:1px solid #D5E1DC;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.alerts{display:flex;flex-direction:column;gap:12px}
+.alert{padding:18px 20px}
+.alert .head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:6px}
+.alert h3{font-size:16.5px;flex-basis:100%}
+.badge{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-radius:6px;padding:3px 8px;color:#fff}
+.b-critical{background:var(--crit)}.b-high{background:var(--high)}.b-medium{background:var(--med)}.b-low{background:var(--low)}
+.chip{font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted);background:#fff}
+.alert dl{display:grid;grid-template-columns:150px 1fr;gap:6px 16px;margin:12px 0 0}
+.alert dt{font-size:13px;font-weight:700;color:var(--muted)}
+.alert dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.alert dd.fix{background:var(--mint);border-radius:8px;padding:8px 10px}
+.alert pre{margin:0;font-size:12.5px;background:#F3F6F5;border-radius:8px;padding:8px 10px;overflow:auto;white-space:pre-wrap}
+.alert .acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.decided{margin-top:12px;font-size:13.5px;color:var(--muted)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+dialog{border:none;border-radius:16px;padding:24px;max-width:460px;width:calc(100% - 32px);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.2)}
+dialog::backdrop{background:rgba(23,59,58,.35)}
+dialog h2{font-size:18px;margin-bottom:6px}
+dialog .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.alert dl{grid-template-columns:1fr}.alert dt{margin-top:6px}.bar .who{display:none}.bar{gap:8px}.bar h1{font-size:15px;margin-right:auto}.bar .btn{padding:8px 10px;font-size:13.5px}}
+</style>
+</head>
+<body>
+
+<!-- Sign in -->
+<section id="signin" class="hidden" aria-labelledby="signin-title">
+  <form id="loginForm" class="card login" novalidate>
+    <img src="../img/thinknest-bird.png" alt="">
+    <h1 id="signin-title">Admin sign in</h1>
+    <p class="muted">For ThinkNest Admins only.</p>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn dark" id="loginBtn" type="submit">Sign in</button>
+    <div id="loginMsg" class="msg hidden" role="alert"></div>
+  </form>
+</section>
+
+<!-- Dashboard -->
+<div id="app" class="hidden">
+  <header>
+    <div class="wrap bar">
+      <img src="../img/thinknest-bird.png" alt="">
+      <h1>Platform monitor</h1>
+      <div class="who"><span id="who" class="muted"></span></div>
+      <button class="btn light" id="refreshBtn" type="button">Refresh</button>
+      <button class="btn light" id="signoutBtn" type="button">Sign out</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="loadErr" class="msg err hidden" role="alert"></div>
+
+    <div class="stats">
+      <div class="card stat"><b id="stUp">–</b><span>Platforms up</span></div>
+      <div class="card stat"><b id="stIssues">–</b><span>Platforms with problems</span></div>
+      <div class="card stat"><b id="stOpen">–</b><span>Alerts waiting for you</span></div>
+      <div class="card stat"><b id="stLast">–</b><span id="stLastLbl">Last check</span></div>
+    </div>
+
+    <div class="sechead"><h2>Platforms</h2><span class="muted" id="platNote"></span></div>
+    <div class="grid" id="platforms"></div>
+
+    <div class="sechead"><h2>Alerts</h2></div>
+    <div class="tabs" role="tablist" aria-label="Alert filter">
+      <button class="tab" role="tab" data-tab="todo" aria-selected="true">Needs decision <span id="cTodo"></span></button>
+      <button class="tab" role="tab" data-tab="progress" aria-selected="false">In progress <span id="cProgress"></span></button>
+      <button class="tab" role="tab" data-tab="history" aria-selected="false">History <span id="cHistory"></span></button>
+    </div>
+    <div class="alerts" id="alerts" role="tabpanel"></div>
+  </main>
+</div>
+
+<dialog id="decideDlg" aria-labelledby="dlgTitle">
+  <form method="dialog" id="decideForm">
+    <h2 id="dlgTitle"></h2>
+    <p class="muted" id="dlgText"></p>
+    <div class="field">
+      <label for="dlgNote">Note (optional)</label>
+      <textarea id="dlgNote" rows="3" maxlength="1000"></textarea>
+    </div>
+    <div id="dlgErr" class="msg err hidden" role="alert"></div>
+    <div class="acts">
+      <button class="btn light" value="cancel" type="button" id="dlgCancel">Cancel</button>
+      <button class="btn" id="dlgOk" type="submit"></button>
+    </div>
+  </form>
+</dialog>
+
+<script src="supabase.js"></script>
+<script>
+(function(){
+'use strict';
+// Public project URL and publishable key. Access to the data is enforced in the
+// database (row level security + monitor_is_admin()), not by this page.
+var SUPABASE_URL = 'https://xpbkdnkfufkahaszfycd.supabase.co';
+var SUPABASE_KEY = 'sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
+
+var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { storage: window.sessionStorage, storageKey: 'tn-admin-monitor', persistSession: true, autoRefreshToken: true }
+});
+
+var $ = function(id){ return document.getElementById(id); };
+var state = { platforms: [], alerts: [], tab: 'todo', timer: null };
+var GROUPS = {
+  todo: ['open','fix_suggested'],
+  progress: ['approved','deploying'],
+  history: ['rejected','deployed','rolled_back','resolved']
+};
+var STATUS_LABEL = { open:'Open', fix_suggested:'Fix suggested', approved:'Approved', deploying:'Deploying',
+  deployed:'Deployed', rolled_back:'Rolled back', rejected:'Rejected', resolved:'Resolved' };
+var SEV_ORDER = { critical:0, high:1, medium:2, low:3 };
+
+function el(tag, attrs, kids){
+  var n = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(function(k){
+    if (k === 'text') n.textContent = attrs[k];
+    else if (k === 'class') n.className = attrs[k];
+    else n.setAttribute(k, attrs[k]);
+  });
+  (kids || []).forEach(function(c){ if (c) n.appendChild(c); });
+  return n;
+}
+function show(id, on){ $(id).classList.toggle('hidden', !on); }
+function msg(id, text, kind){ var m = $(id); m.textContent = text || ''; m.className = 'msg ' + (kind || 'err') + (text ? '' : ' hidden'); }
+function safeUrl(u){ try { var x = new URL(u); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : null; } catch(e){ return null; } }
+function when(t){
+  if (!t) return 'never';
+  var d = new Date(t), s = (Date.now() - d.getTime()) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.round(s/60) + ' min ago';
+  if (s < 86400) return Math.round(s/3600) + ' h ago';
+  return d.toLocaleString(undefined, { dateStyle:'medium', timeStyle:'short' });
+}
+function full(t){ return t ? new Date(t).toLocaleString(undefined, { dateStyle:'medium', timeStyle:'short' }) : ''; }
+
+/* ---------- auth ---------- */
+async function start(){
+  var res = await sb.auth.getSession();
+  if (res.data && res.data.session) { await enter(res.data.session); }
+  else { showSignin(); }
+}
+function showSignin(text){
+  stopTimer();
+  show('app', false); show('signin', true);
+  msg('loginMsg', text || '', 'err');
+  $('password').value = '';
+  $('email').focus();
+}
+async function enter(session){
+  var chk = await sb.rpc('monitor_is_admin');
+  if (chk.error || chk.data !== true) {
+    await sb.auth.signOut();
+    showSignin(chk.error ? 'Could not check your access. Please try again.' : 'This account does not have access to this page.');
+    return;
+  }
+  $('who').textContent = session.user.email;
+  show('signin', false); show('app', true);
+  await load();
+  startTimer();
+}
+$('loginForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  var email = $('email').value.trim(), pw = $('password').value;
+  if (!email || !pw) { msg('loginMsg', 'Enter your email and password.'); return; }
+  $('loginBtn').disabled = true; $('loginBtn').textContent = 'Signing in…'; msg('loginMsg', '');
+  var r = await sb.auth.signInWithPassword({ email: email, password: pw });
+  $('loginBtn').disabled = false; $('loginBtn').textContent = 'Sign in';
+  if (r.error || !r.data.session) { msg('loginMsg', 'Email or password is not correct.'); $('password').value = ''; return; }
+  await enter(r.data.session);
+});
+$('signoutBtn').addEventListener('click', async function(){ await sb.auth.signOut(); showSignin(); });
+sb.auth.onAuthStateChange(function(ev){ if (ev === 'SIGNED_OUT') showSignin(); });
+
+/* ---------- data ---------- */
+async function load(){
+  $('refreshBtn').disabled = true;
+  var p = await sb.from('monitor_platforms').select('*').order('sort');
+  var a = await sb.from('monitor_alerts').select('*').order('last_seen', { ascending:false }).limit(300);
+  var r = await sb.from('monitor_runs').select('*').order('started_at', { ascending:false }).limit(1);
+  $('refreshBtn').disabled = false;
+  if (p.error || a.error || r.error) {
+    var e = p.error || a.error || r.error;
+    if (e && (e.code === 'PGRST301' || /JWT/i.test(e.message || ''))) { await sb.auth.signOut(); return; }
+    msg('loadErr', 'Could not load the latest data. Try Refresh in a moment.'); return;
+  }
+  msg('loadErr', '');
+  state.platforms = p.data; state.alerts = a.data;
+  renderStats(r.data[0]); renderPlatforms(); renderAlerts();
+}
+function startTimer(){ stopTimer(); state.timer = setInterval(function(){ if (!document.hidden && !$('decideDlg').open) load(); }, 60000); }
+function stopTimer(){ if (state.timer) clearInterval(state.timer); state.timer = null; }
+$('refreshBtn').addEventListener('click', load);
+
+/* ---------- render ---------- */
+function renderStats(run){
+  var up = state.platforms.filter(function(p){ return p.status === 'up'; }).length;
+  var bad = state.platforms.filter(function(p){ return p.status === 'down' || p.status === 'degraded'; }).length;
+  var todo = state.alerts.filter(function(a){ return GROUPS.todo.indexOf(a.status) > -1; }).length;
+  $('stUp').textContent = up + ' / ' + state.platforms.length;
+  $('stIssues').textContent = bad;
+  $('stOpen').textContent = todo;
+  $('stLast').textContent = run ? when(run.finished_at || run.started_at) : 'none yet';
+  $('stLastLbl').textContent = run ? 'Last ' + run.kind + ' check' : 'Last check';
+  $('stLast').title = run ? (full(run.finished_at || run.started_at) + (run.summary ? ' · ' + run.summary : '')) : '';
+}
+function renderPlatforms(){
+  var box = $('platforms'); box.textContent = '';
+  if (!state.platforms.length) { box.appendChild(el('div', { class:'card empty', text:'No platforms yet.' })); return; }
+  var openBy = {};
+  state.alerts.forEach(function(a){ if (GROUPS.todo.indexOf(a.status) > -1 || GROUPS.progress.indexOf(a.status) > -1) openBy[a.platform_id] = (openBy[a.platform_id] || 0) + 1; });
+  state.platforms.forEach(function(p){
+    var st = ['up','degraded','down'].indexOf(p.status) > -1 ? p.status : 'unknown';
+    var url = safeUrl(p.url);
+    var meta = [];
+    meta.push('Checked ' + when(p.last_checked));
+    if (p.response_ms != null) meta.push(p.response_ms + ' ms');
+    if (openBy[p.id]) meta.push(openBy[p.id] + ' open alert' + (openBy[p.id] > 1 ? 's' : ''));
+    box.appendChild(el('div', { class:'card plat' }, [
+      el('div', { class:'top' }, [
+        el('span', { class:'dot d-' + st, 'aria-hidden':'true' }),
+        el('h3', { text:p.name }),
+        el('span', { class:'st s-' + st, text: st === 'unknown' ? 'Not checked' : st })
+      ]),
+      url ? el('a', { href:url, target:'_blank', rel:'noopener noreferrer', text:url.replace(/^https?:\/\//,'').replace(/\/$/,'') }) : null,
+      el('div', { class:'meta', text: meta.join(' · '), title: full(p.last_checked) }),
+      p.summary ? el('div', { class:'sum', text:p.summary }) : null
+    ]));
+  });
+}
+function renderAlerts(){
+  ['todo','progress','history'].forEach(function(g){
+    var n = state.alerts.filter(function(a){ return GROUPS[g].indexOf(a.status) > -1; }).length;
+    $('c' + g.charAt(0).toUpperCase() + g.slice(1)).textContent = n ? '(' + n + ')' : '';
+  });
+  var list = state.alerts.filter(function(a){ return GROUPS[state.tab].indexOf(a.status) > -1; });
+  if (state.tab !== 'history') list.sort(function(x, y){ return (SEV_ORDER[x.severity] - SEV_ORDER[y.severity]) || (new Date(y.last_seen) - new Date(x.last_seen)); });
+  var box = $('alerts'); box.textContent = '';
+  if (!list.length) {
+    box.appendChild(el('div', { class:'card empty', text: state.tab === 'todo' ? 'Nothing waiting for you. All clear.' : 'Nothing here yet.' }));
+    return;
+  }
+  var names = {}; state.platforms.forEach(function(p){ names[p.id] = p.name; });
+  list.forEach(function(a){ box.appendChild(alertCard(a, names)); });
+}
+function row(label, value, cls){
+  if (value == null || value === '') return [];
+  return [el('dt', { text:label }), el('dd', { class:cls || '', text:value })];
+}
+function alertCard(a, names){
+  var where = [names[a.platform_id] || a.platform_id, a.page_url, a.flow].filter(Boolean).join(' · ');
+  var dl = el('dl');
+  [].concat(
+    row('Where', where),
+    row('What users see', a.what_user_sees),
+    row('Likely cause (guess)', a.likely_cause),
+    row('Suggested fix', a.suggested_fix, 'fix'),
+    row('Risk', a.fix_risk),
+    row('How to undo', a.undo_plan),
+    row('Result', a.result_note)
+  ).forEach(function(n){ dl.appendChild(n); });
+  if (a.evidence) { dl.appendChild(el('dt', { text:'Evidence' })); dl.appendChild(el('dd', {}, [el('pre', { text:a.evidence })])); }
+
+  var kids = [
+    el('div', { class:'head' }, [
+      el('span', { class:'badge b-' + a.severity, text:a.severity }),
+      el('span', { class:'chip', text:STATUS_LABEL[a.status] || a.status }),
+      el('span', { class:'chip', text:a.category }),
+      a.code ? el('span', { class:'chip', text:a.code }) : null,
+      el('span', { class:'muted', style:'font-size:13px', text:'Since ' + full(a.first_seen) + (a.last_seen && a.last_seen !== a.first_seen ? ' · seen ' + when(a.last_seen) : '') }),
+      el('h3', { text:a.title })
+    ]),
+    dl
+  ];
+  if (GROUPS.todo.indexOf(a.status) > -1) {
+    var hasFix = !!(a.suggested_fix && a.suggested_fix.trim());
+    var ok = el('button', { class:'btn ok', type:'button', text:'Approve fix' });
+    var no = el('button', { class:'btn no', type:'button', text:'Reject' });
+    if (!hasFix) { ok.disabled = true; ok.title = 'No fix has been suggested yet'; }
+    ok.addEventListener('click', function(){ decide(a, 'approve'); });
+    no.addEventListener('click', function(){ decide(a, 'reject'); });
+    kids.push(el('div', { class:'acts' }, [ok, no, hasFix ? null : el('span', { class:'muted', style:'font-size:13px', text:'Waiting for a suggested fix.' })]));
+  }
+  if (a.decided_at) {
+    kids.push(el('div', { class:'decided', text:(a.status === 'rejected' ? 'Rejected' : 'Approved') + ' by ' + (a.decided_by || 'Admin') + ' on ' + full(a.decided_at) + (a.decision_note ? ': “' + a.decision_note + '”' : '') }));
+  }
+  return el('article', { class:'card alert' }, kids);
+}
+
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click', function(){
+    state.tab = t.getAttribute('data-tab');
+    document.querySelectorAll('.tab').forEach(function(x){ x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
+    renderAlerts();
+  });
+});
+
+/* ---------- approve / reject ---------- */
+var pending = null;
+function decide(a, decision){
+  pending = { id:a.id, decision:decision };
+  $('dlgTitle').textContent = decision === 'approve' ? 'Approve this fix?' : 'Reject this fix?';
+  $('dlgText').textContent = decision === 'approve'
+    ? 'The monitor will apply the fix for “' + a.title + '” on its next run, re-check the platform and email you the result. It can be rolled back.'
+    : 'The fix for “' + a.title + '” will not be applied, and the monitor will not suggest it again for this problem.';
+  $('dlgOk').textContent = decision === 'approve' ? 'Approve fix' : 'Reject';
+  $('dlgOk').className = 'btn ' + (decision === 'approve' ? 'ok' : 'no');
+  $('dlgNote').value = ''; msg('dlgErr', '');
+  $('decideDlg').showModal();
+}
+$('dlgCancel').addEventListener('click', function(){ $('decideDlg').close(); });
+$('decideForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  if (!pending) return;
+  $('dlgOk').disabled = true;
+  var r = await sb.rpc('monitor_decide', { p_alert: pending.id, p_decision: pending.decision, p_note: $('dlgNote').value });
+  $('dlgOk').disabled = false;
+  if (r.error) { msg('dlgErr', r.error.message || 'Could not save. Please try again.'); return; }
+  $('decideDlg').close(); pending = null;
+  await load();
+});
+
+start();
+})();
+</script>
+</body>
+</html>
