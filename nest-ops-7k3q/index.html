@@ -379,7 +379,7 @@ function decide(a, decision){
   pending = { id:a.id, decision:decision };
   $('dlgTitle').textContent = decision === 'approve' ? 'Approve this fix?' : 'Reject this fix?';
   $('dlgText').textContent = decision === 'approve'
-    ? 'The monitor will apply the fix for “' + a.title + '” on its next run, re-check the platform and email you the result. It can be rolled back.'
+    ? 'The fix for “' + a.title + '” will be marked approved and listed at the top of the next daily email. It is applied in a Claude session you start, then re-checked, and it can be rolled back.'
     : 'The fix for “' + a.title + '” will not be applied, and the monitor will not suggest it again for this problem.';
   $('dlgOk').textContent = decision === 'approve' ? 'Approve fix' : 'Reject';
   $('dlgOk').className = 'btn ' + (decision === 'approve' ? 'ok' : 'no');
