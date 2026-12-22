@@ -51,6 +51,7 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .bar{display:flex;align-items:center;gap:14px;height:64px}
 .bar img{width:36px;height:36px}
 .bar h1{font-size:17px}
+.navlink{text-decoration:none}
 .bar .who{margin-left:auto;font-size:13.5px;text-align:right}
 main.wrap{padding-top:24px;padding-bottom:60px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
@@ -95,7 +96,7 @@ dialog{border:none;border-radius:16px;padding:24px;max-width:460px;width:calc(10
 dialog::backdrop{background:rgba(23,59,58,.35)}
 dialog h2{font-size:18px;margin-bottom:6px}
 dialog .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
-@media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.alert dl{grid-template-columns:1fr}.alert dt{margin-top:6px}.bar .who{display:none}.bar{gap:8px}.bar h1{font-size:15px;margin-right:auto}.bar .btn{padding:8px 10px;font-size:13.5px}}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.alert dl{grid-template-columns:1fr}.alert dt{margin-top:6px}.bar .who{display:none}.bar{gap:8px;height:auto;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}.bar h1{font-size:15px;margin-right:auto}.bar .btn{padding:8px 10px;font-size:13.5px}}
 </style>
 </head>
 <body>
@@ -158,6 +159,7 @@ dialog .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
     <div class="wrap bar">
       <img src="../img/thinknest-bird.png" alt="">
       <h1>Platform monitor</h1>
+      <a class="btn light navlink" href="insights.html">Customers and feedback</a>
       <div class="who"><span id="who" class="muted"></span></div>
       <button class="btn light" id="refreshBtn" type="button">Refresh</button>
       <button class="btn light" id="signoutBtn" type="button">Sign out</button>
