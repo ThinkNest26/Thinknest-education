@@ -139,6 +139,7 @@ dialog .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
     <h1 id="mfaTitle">Enter your 6-digit code</h1>
     <p class="muted" id="mfaText">Open your authenticator app and type the code for ThinkNest Admin.</p>
     <div id="mfaSetup" class="hidden">
+      <p class="muted small"><b>Tried before?</b> First delete your old entries for this page in the app. They are named "ThinkNest Admin" or "school-spellingbee.com" and show <b id="mfaWho"></b>. Their codes no longer work. Keep all your other entries.</p>
       <img id="mfaQr" class="qr" alt="QR code to scan with your authenticator app">
       <p class="muted small">Can't scan? Add this key by hand:</p>
       <code id="mfaSecret" class="secret"></code>
@@ -357,11 +358,13 @@ async function startMfa(){
     // Remove half-finished setups, then start a fresh one.
     var stale = (f.data.all || []).filter(function(x){ return x.factor_type === 'totp' && x.status !== 'verified'; });
     for (var i = 0; i < stale.length; i++) await sb.auth.mfa.unenroll({ factorId: stale[i].id });
-    var en = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'ThinkNest Admin ' + Date.now() });
+    var en = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'ThinkNest Admin ' + Date.now(), issuer: 'ThinkNest Admin' });
     if (en.error) { msg('mfaMsg', 'Could not start 2-step setup: ' + (en.error.message || 'unknown error')); return; }
     mfaFactor = en.data.id;
     $('mfaQr').src = en.data.totp.qr_code;
     $('mfaSecret').textContent = en.data.totp.secret;
+    var who = await sb.auth.getSession();
+    $('mfaWho').textContent = (who.data && who.data.session && who.data.session.user.email) || 'your email';
     show('mfaSetup', true);
     $('mfaTitle').textContent = 'Set up 2-step sign-in';
     $('mfaText').textContent = 'Scan this QR code with an authenticator app (Google Authenticator, Microsoft Authenticator or similar), then type the 6-digit code it shows.';
@@ -375,7 +378,7 @@ $('mfaForm').addEventListener('submit', async function(e){
   $('mfaBtn').disabled = true;
   var r = await sb.auth.mfa.challengeAndVerify({ factorId: mfaFactor, code: code });
   $('mfaBtn').disabled = false;
-  if (r.error) { $('mfaCode').value = ''; msg('mfaMsg', 'That code did not work. Wait for a new code and try again.'); return; }
+  if (r.error) { $('mfaCode').value = ''; msg('mfaMsg', 'That code did not work. Wait for a new code and try again.' + ($('mfaSetup').classList.contains('hidden') ? '' : ' Use the entry you just scanned, not an older one.')); return; }
   var s3 = await sb.auth.getSession();
   if (!s3.data || !s3.data.session) { showSignin(); return; }
   if (recovering) { showReset(); return; }
